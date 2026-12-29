@@ -14,6 +14,7 @@ Aplicación web interactiva, responsiva y educativa que analiza el mercado del a
 - **Mapa interactivo de origen y consumo regional:** Explora los polos hídricos de Perú (Huarochirí, Lima/Huachipa, Huaura, Trujillo y Arequipa) y la distribución de consumo entre Lima Metropolitana y provincias.
 - **Glosario técnico y mitos (acordeón):** Explicaciones claras sobre ósmosis inversa, ozonización, TDS, diferencias entre categorías de agua y mitos sobre el agua alcalina.
 - **Enlaces oficiales verificados:** Accesos directos a Agua Cielo / Grupo AJE, San Luis / Coca-Cola Perú, Grupo Gloria (San Mateo) e Industrias San Miguel (Agua Loa).
+- **Concientización ecológica:** Bloque final con recomendaciones de consumo responsable: reciclaje de envases PET, preferencia por botellas 100% recicladas (rPET) o reutilizables y uso de bidones recargables de 20 L en casa.
 
 ## 🛠️ Tecnologías utilizadas
 
@@ -28,11 +29,13 @@ Aplicación web interactiva, responsiva y educativa que analiza el mercado del a
 
 ```text
 hidraperu/
-├── index.html     # Estructura principal y secciones interactivas
-├── styles.css     # Estilos glassmorphism, burbujas, ripple, mapa y modo oscuro
-├── app.js         # Datos, audio Web Audio API, calculadoras, comparador y filtros
-├── README.md      # Documentación del proyecto
-└── .gitignore     # Reglas estándar para proyectos web
+├── assets/
+│   └── og-preview.png # Banner de vista previa para Open Graph y Twitter Cards
+├── index.html         # Estructura principal y secciones interactivas
+├── styles.css         # Estilos glassmorphism, burbujas, ripple, mapa y modo oscuro
+├── app.js             # Datos, audio Web Audio API, calculadoras, comparador y filtros
+├── README.md          # Documentación del proyecto
+└── .gitignore         # Reglas estándar para proyectos web
 ```
 
 ## 🚀 Cómo ejecutarlo localmente

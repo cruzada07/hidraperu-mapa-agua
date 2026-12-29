@@ -6,6 +6,22 @@
   <title>HidraPerú: El Mapa del Agua Embotellada en el Perú</title>
   <meta name="description" content="Aplicación web interactiva sobre el mercado del agua embotellada en el Perú: ranking, comparador versus, calculadora de hidratación, geografía hídrica y glosario técnico." />
 
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://cruzada07.github.io/hidraperu-mapa-agua/" />
+  <meta property="og:title" content="HidraPerú: El Mapa del Agua Embotellada en el Perú" />
+  <meta property="og:description" content="Explora el ranking de mercado, comparador cara a cara, calculadora de hidratación y gasto mensual, mapa de origen regional y glosario científico." />
+  <meta property="og:image" content="https://cruzada07.github.io/hidraperu-mapa-agua/assets/og-preview.png" />
+  <meta property="og:image:alt" content="HidraPerú: El Mapa del Agua Embotellada en el Perú" />
+  <meta property="og:locale" content="es_PE" />
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://cruzada07.github.io/hidraperu-mapa-agua/" />
+  <meta name="twitter:title" content="HidraPerú: El Mapa del Agua Embotellada en el Perú" />
+  <meta name="twitter:description" content="Ranking de mercado, comparador versus, calculadora de hidratación y geografía hídrica del Perú." />
+  <meta name="twitter:image" content="https://cruzada07.github.io/hidraperu-mapa-agua/assets/og-preview.png" />
+
   <!-- Google Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -142,6 +158,14 @@
   </header>
 
   <main>
+    <noscript>
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-28 pb-2">
+        <div class="rounded-2xl border border-amber-400/50 bg-amber-50 dark:bg-amber-950/60 p-4 text-center text-sm font-medium text-amber-950 dark:text-amber-100">
+          Para usar la calculadora de hidratación, el comparador cara a cara, los filtros, el mapa regional y los efectos de sonido de <strong>HidraPerú</strong>, activa JavaScript en tu navegador.
+        </div>
+      </div>
+    </noscript>
+
     <!-- HERO SECTION -->
     <section id="hero" class="relative pt-32 pb-20 sm:pt-40 sm:pb-28 hero-gradient overflow-hidden">
       <!-- Ambient Floating Bubbles Container -->
@@ -181,19 +205,19 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto mt-14 animate-fade-in-delay-2">
           <div class="glass-card kpi-card relative overflow-hidden rounded-2xl p-5 text-center">
             <p class="font-display font-extrabold text-3xl text-crystal-700 dark:text-crystal-300">
-              <span class="counter" data-target="736" data-prefix="+" data-suffix="M L" data-decimals="0">0</span>
+              <span class="counter" data-target="736" data-prefix="+" data-suffix="M L" data-decimals="0">+736M L</span>
             </p>
             <p class="text-sm text-navy-800/80 dark:text-sky-200/80 mt-1 font-medium">Consumo anual estimado</p>
           </div>
           <div class="glass-card kpi-card relative overflow-hidden rounded-2xl p-5 text-center">
             <p class="font-display font-extrabold text-3xl text-crystal-700 dark:text-crystal-300">
-              <span class="counter" data-target="25" data-prefix="~" data-suffix=" L" data-decimals="0">0</span>
+              <span class="counter" data-target="25" data-prefix="~" data-suffix=" L" data-decimals="0">~25 L</span>
             </p>
             <p class="text-sm text-navy-800/80 dark:text-sky-200/80 mt-1 font-medium">Consumo per cápita / año</p>
           </div>
           <div class="glass-card kpi-card relative overflow-hidden rounded-2xl p-5 text-center">
             <p class="font-display font-extrabold text-3xl text-crystal-700 dark:text-crystal-300">
-              <span class="counter" data-target="91.9" data-prefix="" data-suffix="%" data-decimals="1">0</span>
+              <span class="counter" data-target="91.9" data-prefix="" data-suffix="%" data-decimals="1">91.9%</span>
             </p>
             <p class="text-sm text-navy-800/80 dark:text-sky-200/80 mt-1 font-medium">Cuota de las Top 5 marcas</p>
           </div>
@@ -239,7 +263,7 @@
             <div class="mt-6 pt-5 border-t border-crystal-200/70 dark:border-white/10">
               <div class="flex items-center justify-between text-xs sm:text-sm text-navy-700 dark:text-sky-200/80 mb-2">
                 <span class="font-medium">Otras marcas regionales y blancas</span>
-                <span class="font-bold">~<span class="counter" data-target="8.1" data-decimals="1" data-suffix="%">0</span></span>
+                <span class="font-bold">~<span class="counter" data-target="8.1" data-decimals="1" data-suffix="%">8.1%</span></span>
               </div>
               <div class="w-full h-3 rounded-full bg-crystal-100 dark:bg-white/10 overflow-hidden">
                 <div class="bar-fill h-full rounded-full bg-slate-300 dark:bg-slate-500" data-target-width="22%"></div>
@@ -403,14 +427,14 @@
 
               <div>
                 <span class="block text-sm font-bold text-navy-950 dark:text-white mb-2">Nivel de actividad física</span>
-                <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Nivel de actividad física">
-                  <button type="button" data-activity="baja" class="activity-btn ripple-target px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                <div class="grid grid-cols-3 gap-2" role="group" aria-label="Nivel de actividad física">
+                  <button type="button" data-activity="baja" aria-pressed="false" class="activity-btn ripple-target px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
                     Baja
                   </button>
-                  <button type="button" data-activity="moderada" class="activity-btn ripple-target active px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                  <button type="button" data-activity="moderada" aria-pressed="true" class="activity-btn ripple-target active px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
                     Moderada
                   </button>
-                  <button type="button" data-activity="alta" class="activity-btn ripple-target px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                  <button type="button" data-activity="alta" aria-pressed="false" class="activity-btn ripple-target px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
                     Alta
                   </button>
                 </div>

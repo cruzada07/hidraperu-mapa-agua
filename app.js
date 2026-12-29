@@ -990,7 +990,11 @@ function initCalculator() {
   activityButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       activeActivity = btn.dataset.activity;
-      activityButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      activityButtons.forEach((b) => {
+        const isActive = b === btn;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-pressed', String(isActive));
+      });
       calculate(true);
     });
   });

@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HidraPerú: El Mapa del Agua Embotellada en el Perú</title>
+  <meta name="description" content="Aplicación web interactiva sobre el mercado del agua embotellada en el Perú: ranking, comparador versus, calculadora de hidratación, geografía hídrica y glosario técnico." />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#071b2e',
+              900: '#0c2d48',
+              800: '#144266',
+              700: '#1e5a85',
+            },
+            crystal: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+            },
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Prevent flash of wrong theme (Dark Mode by default) -->
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('hidraperu-theme');
+        if (saved !== 'light') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="font-sans text-navy-900 dark:text-sky-50 bg-crystal-50 dark:bg-[#061321] antialiased selection:bg-crystal-200 selection:text-navy-950 overflow-x-hidden transition-colors duration-300">
+  <!-- Reading Progress Bar -->
+  <div id="reading-progress-wrap" class="fixed top-0 inset-x-0 z-[60] h-1 bg-transparent pointer-events-none" aria-hidden="true">
+    <div id="reading-progress" class="h-full w-0 bg-gradient-to-r from-crystal-400 via-sky-500 to-cyan-300 shadow-[0_0_8px_rgba(14,165,233,0.65)] transition-[width] duration-75"></div>
+  </div>
+
+  <!-- Decorative Ambient Orbs -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none" aria-hidden="true">
+    <div class="water-orb orb-1"></div>
+    <div class="water-orb orb-2"></div>
+    <div class="water-orb orb-3"></div>
+  </div>
+
+  <!-- Navbar -->
+  <header id="navbar" class="fixed top-0 inset-x-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <nav class="mt-3 px-4 sm:px-5 py-2.5 rounded-2xl glass-nav flex items-center justify-between gap-2">
+        <a href="#hero" class="flex items-center gap-2.5 group shrink-0">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-crystal-400 to-crystal-600 flex items-center justify-center shadow-md shadow-crystal-500/25 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+            </svg>
+          </span>
+          <span class="font-display font-extrabold text-lg tracking-tight text-navy-900 dark:text-white">
+            Hidra<span class="text-crystal-600 dark:text-crystal-400">Perú</span>
+          </span>
+        </a>
+
+        <div class="hidden lg:flex items-center gap-0.5 text-sm font-medium text-navy-800 dark:text-sky-100/90">
+          <a href="#ranking" class="px-3 py-2 rounded-xl hover:bg-white/70 dark:hover:bg-white/10 hover:text-crystal-700 dark:hover:text-crystal-300 transition-colors">Ranking</a>
+          <a href="#marcas" class="px-3 py-2 rounded-xl hover:bg-white/70 dark:hover:bg-white/10 hover:text-crystal-700 dark:hover:text-crystal-300 transition-colors">Marcas</a>
+          <a href="#versus" class="px-3 py-2 rounded-xl hover:bg-white/70 dark:hover:bg-white/10 hover:text-crystal-700 dark:hover:text-crystal-300 transition-colors">Versus</a>
+          <a href="#calculadora" class="px-3 py-2 rounded-xl hover:bg-white/70 dark:hover:bg-white/10 hover:text-crystal-700 dark:hover:text-crystal-300 transition-colors">Calculadora</a>
+          <a href="#mapa" class="px-3 py-2 rounded-xl hover:bg-white/70 dark:hover:bg-white/10 hover:text-crystal-700 dark:hover:text-crystal-300 transition-colors">Mapa</a>
+          <a href="#glosario" class="px-3 py-2 rounded-xl hover:bg-white/70 dark:hover:bg-white/10 hover:text-crystal-700 dark:hover:text-crystal-300 transition-colors">Glosario</a>
+          <a href="#oficiales" class="px-3 py-2 rounded-xl hover:bg-white/70 dark:hover:bg-white/10 hover:text-crystal-700 dark:hover:text-crystal-300 transition-colors">Oficiales</a>
+        </div>
+
+        <!-- Utility Controls: Audio, Dark Mode, Mobile Menu -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="audio-toggle" type="button" class="nav-icon-btn ripple-target" aria-label="Activar sonidos de agua" aria-pressed="false" title="Activar / Silenciar efectos de sonido">
+            <svg id="audio-icon-off" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+            </svg>
+            <svg id="audio-icon-on" class="w-5 h-5 hidden text-crystal-600 dark:text-crystal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+          </button>
+
+          <button id="theme-toggle" type="button" class="nav-icon-btn ripple-target" aria-label="Cambiar entre modo claro y oscuro" title="Modo Claro / Oscuro">
+            <svg id="theme-icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+            <svg id="theme-icon-sun" class="w-5 h-5 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </button>
+
+          <button id="mobile-menu-btn" type="button" class="lg:hidden nav-icon-btn" aria-label="Abrir menú" aria-expanded="false">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Mobile Dropdown -->
+      <div id="mobile-menu" class="hidden lg:hidden mt-2 p-3 rounded-2xl glass-card flex-col gap-1 text-sm font-medium text-navy-900 dark:text-sky-100">
+        <a href="#ranking" class="mobile-link px-4 py-2.5 rounded-xl hover:bg-crystal-100/70 dark:hover:bg-white/10 transition-colors">Ranking de Mercado</a>
+        <a href="#marcas" class="mobile-link px-4 py-2.5 rounded-xl hover:bg-crystal-100/70 dark:hover:bg-white/10 transition-colors">Beneficios y Tipos</a>
+        <a href="#versus" class="mobile-link px-4 py-2.5 rounded-xl hover:bg-crystal-100/70 dark:hover:bg-white/10 transition-colors">Comparador Cara a Cara</a>
+        <a href="#calculadora" class="mobile-link px-4 py-2.5 rounded-xl hover:bg-crystal-100/70 dark:hover:bg-white/10 transition-colors">Calculadora de Hidratación</a>
+        <a href="#mapa" class="mobile-link px-4 py-2.5 rounded-xl hover:bg-crystal-100/70 dark:hover:bg-white/10 transition-colors">Mapa de Origen y Regiones</a>
+        <a href="#glosario" class="mobile-link px-4 py-2.5 rounded-xl hover:bg-crystal-100/70 dark:hover:bg-white/10 transition-colors">Glosario y Mitos</a>
+        <a href="#oficiales" class="mobile-link px-4 py-2.5 rounded-xl hover:bg-crystal-100/70 dark:hover:bg-white/10 transition-colors">Sitios Oficiales</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section id="hero" class="relative pt-32 pb-20 sm:pt-40 sm:pb-28 hero-gradient overflow-hidden">
+      <!-- Ambient Floating Bubbles Container -->
+      <div id="hero-bubbles" class="bubbles-layer" aria-hidden="true"></div>
+
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
+        <div class="max-w-3xl mx-auto text-center">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-pill text-xs sm:text-sm font-semibold text-crystal-700 dark:text-crystal-300 mb-6 animate-fade-in">
+            <span class="w-2 h-2 rounded-full bg-crystal-500 animate-pulse"></span>
+            Radiografía interactiva del mercado peruano de hidratación
+          </div>
+
+          <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl tracking-tight text-navy-950 dark:text-white leading-[1.1] mb-6 animate-fade-in">
+            HidraPerú: <span class="text-gradient">El Mapa del Agua Embotellada</span> en el Perú
+          </h1>
+
+          <p class="text-base sm:text-lg lg:text-xl text-navy-800/90 dark:text-sky-100/85 leading-relaxed mb-9 max-w-2xl mx-auto animate-fade-in-delay">
+            El consumo de agua embotellada vive un auge histórico en el Perú, superando los
+            <strong class="text-navy-950 dark:text-white font-semibold">736 millones de litros anuales</strong>,
+            impulsado por hábitos cada vez más saludables, practicidad urbana y nuevas opciones funcionales y eco-amigables.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-delay-2">
+            <a href="#ranking" id="cta-explorar" class="btn-primary ripple-target sound-drop inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl font-display font-bold text-white shadow-lg shadow-crystal-600/30 hover:shadow-xl hover:shadow-crystal-600/40 transition-all">
+              Explorar el Ranking
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+              </svg>
+            </a>
+            <a href="#calculadora" class="ripple-target sound-drop inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl font-semibold text-navy-900 dark:text-white glass-card hover:bg-white/90 dark:hover:bg-white/15 transition-all">
+              Calcular mi hidratación
+            </a>
+          </div>
+        </div>
+
+        <!-- Animated KPI Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto mt-14 animate-fade-in-delay-2">
+          <div class="glass-card kpi-card relative overflow-hidden rounded-2xl p-5 text-center">
+            <p class="font-display font-extrabold text-3xl text-crystal-700 dark:text-crystal-300">
+              <span class="counter" data-target="736" data-prefix="+" data-suffix="M L" data-decimals="0">0</span>
+            </p>
+            <p class="text-sm text-navy-800/80 dark:text-sky-200/80 mt-1 font-medium">Consumo anual estimado</p>
+          </div>
+          <div class="glass-card kpi-card relative overflow-hidden rounded-2xl p-5 text-center">
+            <p class="font-display font-extrabold text-3xl text-crystal-700 dark:text-crystal-300">
+              <span class="counter" data-target="25" data-prefix="~" data-suffix=" L" data-decimals="0">0</span>
+            </p>
+            <p class="text-sm text-navy-800/80 dark:text-sky-200/80 mt-1 font-medium">Consumo per cápita / año</p>
+          </div>
+          <div class="glass-card kpi-card relative overflow-hidden rounded-2xl p-5 text-center">
+            <p class="font-display font-extrabold text-3xl text-crystal-700 dark:text-crystal-300">
+              <span class="counter" data-target="91.9" data-prefix="" data-suffix="%" data-decimals="1">0</span>
+            </p>
+            <p class="text-sm text-navy-800/80 dark:text-sky-200/80 mt-1 font-medium">Cuota de las Top 5 marcas</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wave Divider -->
+      <div class="wave-divider" aria-hidden="true">
+        <svg viewBox="0 0 1440 90" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+          <path class="wave-fill" d="M0 40C240 90 480 0 720 45C960 90 1200 10 1440 45V90H0V40Z" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- RANKING DE MERCADO -->
+    <section id="ranking" class="py-20 sm:py-24 relative">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-crystal-100 dark:bg-crystal-500/20 text-crystal-700 dark:text-crystal-300 text-xs font-bold uppercase tracking-wider mb-3">
+            Market Share Perú
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-950 dark:text-white tracking-tight">
+            Ranking de Mercado: Las marcas líderes
+          </h2>
+          <p class="text-navy-800/80 dark:text-sky-200/80 mt-3 text-base sm:text-lg">
+            Participación de mercado actual estimada en el Perú. Haz clic en cualquier marca para explorar su ventaja competitiva.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Interactive Horizontal Bar Chart -->
+          <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 reveal">
+            <div class="flex items-center justify-between mb-6">
+              <h3 class="font-display font-bold text-lg text-navy-950 dark:text-white">Participación de mercado (%)</h3>
+              <span class="text-xs font-medium text-navy-700 dark:text-crystal-200 bg-crystal-100/80 dark:bg-crystal-500/20 px-2.5 py-1 rounded-full">Top 5 + Otros</span>
+            </div>
+
+            <div id="ranking-bars" class="space-y-4" role="list" aria-label="Ranking de participación de mercado">
+              <!-- Populated by app.js -->
+            </div>
+
+            <!-- Others Bar -->
+            <div class="mt-6 pt-5 border-t border-crystal-200/70 dark:border-white/10">
+              <div class="flex items-center justify-between text-xs sm:text-sm text-navy-700 dark:text-sky-200/80 mb-2">
+                <span class="font-medium">Otras marcas regionales y blancas</span>
+                <span class="font-bold">~<span class="counter" data-target="8.1" data-decimals="1" data-suffix="%">0</span></span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-crystal-100 dark:bg-white/10 overflow-hidden">
+                <div class="bar-fill h-full rounded-full bg-slate-300 dark:bg-slate-500" data-target-width="22%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Brand Detail Card -->
+          <div class="lg:col-span-5 reveal">
+            <div id="ranking-detail" class="glass-card relative overflow-hidden rounded-3xl p-6 sm:p-8 border-2 border-crystal-200/80 dark:border-crystal-400/30 transition-all duration-300">
+              <!-- Populated by app.js -->
+            </div>
+
+            <!-- Mini Stacked Distribution Bar -->
+            <div class="glass-card rounded-2xl p-5 mt-5">
+              <p class="text-xs font-bold uppercase tracking-wider text-navy-700 dark:text-crystal-300 mb-3">Distribución acumulada del mercado</p>
+              <div id="stacked-share" class="w-full h-4 rounded-full overflow-hidden flex gap-0.5 bg-white dark:bg-navy-950 p-0.5 shadow-inner">
+                <!-- Populated by app.js -->
+              </div>
+              <div id="stacked-legend" class="flex flex-wrap gap-x-4 gap-y-1.5 mt-3 text-xs text-navy-800 dark:text-sky-200">
+                <!-- Populated by app.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENEFICIOS, TIPOS Y DATOS CURIOSOS -->
+    <section id="marcas" class="py-20 sm:py-24 relative bg-gradient-to-b from-crystal-50 via-white/80 to-crystal-50 dark:from-[#061321] dark:via-[#081b2e] dark:to-[#061321]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-10 reveal">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-crystal-100 dark:bg-crystal-500/20 text-crystal-700 dark:text-crystal-300 text-xs font-bold uppercase tracking-wider mb-3">
+            Calidad, Origen &amp; Ciencia
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-950 dark:text-white tracking-tight">
+            Beneficios, Tipos y Datos Curiosos
+          </h2>
+          <p class="text-navy-800/80 dark:text-sky-200/80 mt-3 text-base sm:text-lg">
+            No todas las aguas embotelladas son iguales. Filtra por categoría para descubrir su origen, procesos y curiosidades reales.
+          </p>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-4 reveal" role="group" aria-label="Filtrar marcas por tipo de agua">
+          <button type="button" data-filter="all" class="filter-btn ripple-target active px-5 py-2.5 rounded-full text-sm font-semibold transition-all">
+            Todas
+          </button>
+          <button type="button" data-filter="mineral" class="filter-btn ripple-target px-5 py-2.5 rounded-full text-sm font-semibold transition-all">
+            Agua Mineral Natural
+          </button>
+          <button type="button" data-filter="purificada" class="filter-btn ripple-target px-5 py-2.5 rounded-full text-sm font-semibold transition-all">
+            Agua Purificada / De Mesa
+          </button>
+        </div>
+
+        <p id="filter-status" class="text-center text-sm font-medium text-navy-700 dark:text-sky-200/80 mb-10">
+          Mostrando 5 de 5 marcas
+        </p>
+
+        <!-- Brand Cards Grid -->
+        <div id="brands-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Populated by app.js -->
+        </div>
+
+        <!-- Insight Callout Banner -->
+        <div class="mt-12 glass-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6 border border-crystal-200/80 dark:border-crystal-400/25 reveal">
+          <div class="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br from-crystal-400 to-navy-800 text-white flex items-center justify-center shadow-lg shadow-crystal-500/20">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          </div>
+          <div class="text-center md:text-left">
+            <h3 class="font-display font-bold text-lg text-navy-950 dark:text-white">¿Sabías que el Perú aún tiene un gran techo de crecimiento?</h3>
+            <p class="text-sm sm:text-base text-navy-800/85 dark:text-sky-200/85 mt-1">
+              El consumo per cápita en Perú ronda los <strong>25 litros al año</strong>, todavía menor que en países vecinos como <strong>México o Brasil</strong>. Esto explica las fuertes inversiones recientes en plantas, innovación de envases reciclados y opciones alcalinas o saborizadas.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARADOR CARA A CARA (VERSUS) -->
+    <section id="versus" class="py-20 sm:py-24 relative">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-crystal-100 dark:bg-crystal-500/20 text-crystal-700 dark:text-crystal-300 text-xs font-bold uppercase tracking-wider mb-3">
+            Duelo Interactivo
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-950 dark:text-white tracking-tight">
+            Comparador Cara a Cara
+          </h2>
+          <p class="text-navy-800/80 dark:text-sky-200/80 mt-3 text-base sm:text-lg">
+            Enfrenta dos marcas peruanas lado a lado y descubre cuál se adapta mejor a tu hidratación, bolsillo y estilo de vida.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-3xl p-6 sm:p-8 reveal">
+          <!-- Selectors -->
+          <div class="grid grid-cols-1 md:grid-cols-11 gap-4 items-center mb-8">
+            <div class="md:col-span-5">
+              <label for="versus-brand-a" class="block text-xs font-bold uppercase tracking-wider text-navy-700 dark:text-crystal-300 mb-2">Marca A</label>
+              <select id="versus-brand-a" class="w-full rounded-2xl px-4 py-3 font-display font-bold text-navy-950 dark:text-white bg-white/90 dark:bg-navy-900/90 border border-crystal-200 dark:border-crystal-500/40 focus:outline-none focus:ring-2 focus:ring-crystal-400">
+                <!-- Populated by app.js -->
+              </select>
+            </div>
+
+            <div class="md:col-span-1 flex items-center justify-center">
+              <button id="versus-swap" type="button" class="w-11 h-11 rounded-full bg-gradient-to-br from-crystal-500 to-navy-800 text-white font-display font-extrabold text-xs shadow-lg hover:scale-105 transition-transform ripple-target" title="Intercambiar marcas" aria-label="Intercambiar marcas">
+                VS
+              </button>
+            </div>
+
+            <div class="md:col-span-5">
+              <label for="versus-brand-b" class="block text-xs font-bold uppercase tracking-wider text-navy-700 dark:text-crystal-300 mb-2">Marca B</label>
+              <select id="versus-brand-b" class="w-full rounded-2xl px-4 py-3 font-display font-bold text-navy-950 dark:text-white bg-white/90 dark:bg-navy-900/90 border border-crystal-200 dark:border-crystal-500/40 focus:outline-none focus:ring-2 focus:ring-crystal-400">
+                <!-- Populated by app.js -->
+              </select>
+            </div>
+          </div>
+
+          <!-- Dynamic Versus Grid -->
+          <div id="versus-output" class="space-y-6">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALCULADORA INTELIGENTE DE HIDRATACIÓN Y GASTO MENSUAL -->
+    <section id="calculadora" class="py-20 sm:py-24 relative bg-gradient-to-b from-crystal-50 via-white/80 to-crystal-50 dark:from-[#061321] dark:via-[#081b2e] dark:to-[#061321]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-crystal-100 dark:bg-crystal-500/20 text-crystal-700 dark:text-crystal-300 text-xs font-bold uppercase tracking-wider mb-3">
+            Herramienta Práctica
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-950 dark:text-white tracking-tight">
+            Calculadora de Hidratación y Gasto Mensual
+          </h2>
+          <p class="text-navy-800/80 dark:text-sky-200/80 mt-3 text-base sm:text-lg">
+            Estima cuánta agua necesitas al día según tu peso y actividad física, y calcula tu presupuesto mensual aproximado en soles (S/).
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Form -->
+          <form id="hydration-form" class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6 reveal">
+            <div class="space-y-5">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label for="calc-weight" class="text-sm font-bold text-navy-950 dark:text-white">Tu peso (kg)</label>
+                  <span id="calc-weight-label" class="font-display font-extrabold text-crystal-700 dark:text-crystal-300 text-sm">70 kg</span>
+                </div>
+                <input id="calc-weight" type="range" min="35" max="140" value="70" class="w-full accent-sky-600 cursor-pointer" />
+                <div class="flex justify-between text-[11px] text-navy-700/70 dark:text-sky-200/60 mt-1">
+                  <span>35 kg</span>
+                  <span>85 kg</span>
+                  <span>140 kg</span>
+                </div>
+              </div>
+
+              <div>
+                <span class="block text-sm font-bold text-navy-950 dark:text-white mb-2">Nivel de actividad física</span>
+                <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Nivel de actividad física">
+                  <button type="button" data-activity="baja" class="activity-btn ripple-target px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                    Baja
+                  </button>
+                  <button type="button" data-activity="moderada" class="activity-btn ripple-target active px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                    Moderada
+                  </button>
+                  <button type="button" data-activity="alta" class="activity-btn ripple-target px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                    Alta
+                  </button>
+                </div>
+                <p id="activity-hint" class="text-xs text-navy-700/80 dark:text-sky-200/70 mt-2">
+                  Ejercicio ligero o caminatas 2–4 días/semana (+0.5 L/día).
+                </p>
+              </div>
+
+              <div>
+                <label for="calc-brand" class="block text-sm font-bold text-navy-950 dark:text-white mb-2">Tu marca favorita</label>
+                <select id="calc-brand" class="w-full rounded-2xl px-4 py-3 text-sm font-semibold text-navy-950 dark:text-white bg-white/90 dark:bg-navy-900/90 border border-crystal-200 dark:border-crystal-500/40 focus:outline-none focus:ring-2 focus:ring-crystal-400">
+                  <!-- Populated by app.js -->
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary ripple-target w-full py-3.5 rounded-2xl font-display font-bold text-white shadow-lg shadow-crystal-600/25 transition-all">
+              Recalcular mi plan
+            </button>
+          </form>
+
+          <!-- Results -->
+          <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between reveal">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                <h3 class="font-display font-bold text-lg text-navy-950 dark:text-white">Resultado personalizado</h3>
+                <span id="calc-brand-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-crystal-100 dark:bg-crystal-500/20 text-crystal-800 dark:text-crystal-300">Cielo</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <div class="p-5 rounded-2xl bg-gradient-to-br from-crystal-500 to-navy-900 text-white shadow-lg shadow-crystal-600/20">
+                  <p class="text-xs font-semibold uppercase tracking-wider text-crystal-100">Meta diaria recomendada</p>
+                  <p id="res-liters-day" class="font-display font-extrabold text-4xl mt-2">2.8 L</p>
+                  <p id="res-liters-month" class="text-xs text-crystal-100/90 mt-1">≈ 84 litros al mes (30 días)</p>
+                </div>
+
+                <div class="p-5 rounded-2xl bg-crystal-50/90 dark:bg-white/5 border border-crystal-200/80 dark:border-white/10">
+                  <p class="text-xs font-semibold uppercase tracking-wider text-navy-700 dark:text-crystal-300">Gasto mensual (botellas 625 ml)</p>
+                  <p id="res-cost-bottles" class="font-display font-extrabold text-4xl text-crystal-700 dark:text-crystal-300 mt-2">S/ 162</p>
+                  <p id="res-savings-tip" class="text-xs text-navy-700/80 dark:text-sky-200/75 mt-1">Con bidón 20L ahorrarías aprox. S/ 95/mes</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="p-3.5 rounded-2xl bg-white/80 dark:bg-white/5 border border-crystal-100 dark:border-white/10">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-navy-700/75 dark:text-sky-200/70">Botellas 625 ml</p>
+                  <p id="res-bottles" class="font-display font-extrabold text-xl sm:text-2xl text-navy-950 dark:text-white mt-1">135</p>
+                  <p class="text-[11px] text-navy-700/70 dark:text-sky-200/60">unidades / mes</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white/80 dark:bg-white/5 border border-crystal-100 dark:border-white/10">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-navy-700/75 dark:text-sky-200/70">Bidones 7 L</p>
+                  <p id="res-jugs-7" class="font-display font-extrabold text-xl sm:text-2xl text-navy-950 dark:text-white mt-1">12</p>
+                  <p class="text-[11px] text-navy-700/70 dark:text-sky-200/60">unidades / mes</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-white/80 dark:bg-white/5 border border-crystal-100 dark:border-white/10">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-navy-700/75 dark:text-sky-200/70">Bidones 20 L</p>
+                  <p id="res-jugs-20" class="font-display font-extrabold text-xl sm:text-2xl text-navy-950 dark:text-white mt-1">5</p>
+                  <p class="text-[11px] text-navy-700/70 dark:text-sky-200/60">unidades / mes</p>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-navy-700/75 dark:text-sky-200/60 mt-5">
+              * Estimación orientativa para adultos sanos (base 33 ml/kg + ajuste por actividad física). Precios referenciales en bodegas y supermercados de Perú; no sustituye consejo médico.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAPA DE ORIGEN Y CONSUMO POR REGIONES -->
+    <section id="mapa" class="py-20 sm:py-24 relative">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-crystal-100 dark:bg-crystal-500/20 text-crystal-700 dark:text-crystal-300 text-xs font-bold uppercase tracking-wider mb-3">
+            Geografía Hídrica
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-950 dark:text-white tracking-tight">
+            Mapa de Origen y Consumo por Regiones
+          </h2>
+          <p class="text-navy-800/80 dark:text-sky-200/80 mt-3 text-base sm:text-lg">
+            Explora los principales polos de producción y manantiales en el Perú, y compara el consumo entre Lima Metropolitana y provincias.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Interactive Peru Stylized Map -->
+          <div class="lg:col-span-6 glass-card rounded-3xl p-6 sm:p-8 reveal">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display font-bold text-lg text-navy-950 dark:text-white">Polos hídricos del Perú</h3>
+              <span class="text-xs text-crystal-700 dark:text-crystal-300 font-semibold">Haz clic en un punto</span>
+            </div>
+
+            <div class="relative mx-auto max-w-[340px]">
+              <svg viewBox="0 0 320 420" class="w-full h-auto drop-shadow-md" role="img" aria-label="Mapa estilizado del Perú con regiones de origen de agua embotellada">
+                <!-- Stylized Peru Silhouette -->
+                <path
+                  class="peru-silhouette"
+                  d="M72 48 L128 24 L175 40 L215 68 L232 108 L206 144 L224 198 L262 246 L278 292 L252 332 L226 368 L194 390 L166 362 L134 334 L106 286 L82 238 L66 196 L52 152 L34 118 L52 84 Z"
+                />
+
+                <!-- Region Pins -->
+                <g class="map-pin cursor-pointer" data-region="trujillo" tabindex="0" role="button" aria-label="Trujillo - La Libertad">
+                  <circle cx="80" cy="158" r="14" class="pin-pulse" />
+                  <circle cx="80" cy="158" r="7" class="pin-core" />
+                  <text x="95" y="162" class="pin-label">Trujillo</text>
+                </g>
+
+                <g class="map-pin cursor-pointer" data-region="huaura" tabindex="0" role="button" aria-label="Huaura - Norte Chico">
+                  <circle cx="96" cy="212" r="14" class="pin-pulse" />
+                  <circle cx="96" cy="212" r="7" class="pin-core" />
+                  <text x="111" y="216" class="pin-label">Huaura</text>
+                </g>
+
+                <g class="map-pin cursor-pointer active" data-region="huarochiri" tabindex="0" role="button" aria-label="Huarochirí - Sierra de Lima">
+                  <circle cx="136" cy="238" r="16" class="pin-pulse" />
+                  <circle cx="136" cy="238" r="8" class="pin-core" />
+                  <text x="152" y="241" class="pin-label">Huarochirí</text>
+                </g>
+
+                <g class="map-pin cursor-pointer" data-region="lima" tabindex="0" role="button" aria-label="Lima Metropolitana y Huachipa">
+                  <circle cx="106" cy="252" r="15" class="pin-pulse" />
+                  <circle cx="106" cy="252" r="7.5" class="pin-core" />
+                  <text x="48" y="256" class="pin-label">Lima</text>
+                </g>
+
+                <g class="map-pin cursor-pointer" data-region="arequipa" tabindex="0" role="button" aria-label="Arequipa - Sur del Perú">
+                  <circle cx="192" cy="336" r="14" class="pin-pulse" />
+                  <circle cx="192" cy="336" r="7" class="pin-core" />
+                  <text x="207" y="340" class="pin-label">Arequipa</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Quick region pills -->
+            <div id="region-pills" class="flex flex-wrap justify-center gap-2 mt-4">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+
+          <!-- Region Details & Regional Consumption Breakdown -->
+          <div class="lg:col-span-6 space-y-6 reveal">
+            <div id="region-detail" class="glass-card rounded-3xl p-6 sm:p-8 border border-crystal-200/80 dark:border-crystal-400/25">
+              <!-- Populated by app.js -->
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 sm:p-8">
+              <h3 class="font-display font-bold text-lg text-navy-950 dark:text-white mb-2">Lima Metropolitana vs. Provincias</h3>
+              <p class="text-xs sm:text-sm text-navy-700/80 dark:text-sky-200/75 mb-5">
+                Participación aproximada en el volumen total de consumo embotellado del país:
+              </p>
+
+              <div class="space-y-4">
+                <div>
+                  <div class="flex justify-between text-sm font-semibold mb-1.5">
+                    <span class="text-navy-950 dark:text-white">Lima Metropolitana y Callao</span>
+                    <span class="text-crystal-700 dark:text-crystal-300">~54%</span>
+                  </div>
+                  <div class="w-full h-3.5 rounded-full bg-crystal-100 dark:bg-white/10 overflow-hidden">
+                    <div class="bar-fill h-full rounded-full bg-gradient-to-r from-sky-500 to-crystal-700" data-target-width="54%"></div>
+                  </div>
+                  <p class="text-xs text-navy-700/75 dark:text-sky-200/70 mt-1">Mayor ritmo urbano, bodegas intensivas y auge de bidones de 20L para oficinas y hogares.</p>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-sm font-semibold mb-1.5">
+                    <span class="text-navy-950 dark:text-white">Norte (Trujillo, Piura, Chiclayo)</span>
+                    <span class="text-crystal-700 dark:text-crystal-300">~21%</span>
+                  </div>
+                  <div class="w-full h-3.5 rounded-full bg-crystal-100 dark:bg-white/10 overflow-hidden">
+                    <div class="bar-fill h-full rounded-full bg-gradient-to-r from-cyan-400 to-sky-600" data-target-width="21%"></div>
+                  </div>
+                  <p class="text-xs text-navy-700/75 dark:text-sky-200/70 mt-1">Alta demanda estacional impulsada por temperaturas cálidas durante gran parte del año.</p>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-sm font-semibold mb-1.5">
+                    <span class="text-navy-950 dark:text-white">Sur (Arequipa, Cusco, Tacna)</span>
+                    <span class="text-crystal-700 dark:text-crystal-300">~16%</span>
+                  </div>
+                  <div class="w-full h-3.5 rounded-full bg-crystal-100 dark:bg-white/10 overflow-hidden">
+                    <div class="bar-fill h-full rounded-full bg-gradient-to-r from-blue-500 to-navy-800" data-target-width="16%"></div>
+                  </div>
+                  <p class="text-xs text-navy-700/75 dark:text-sky-200/70 mt-1">Fuerte cultura de aguas minerales y presencia estratégica de plantas en Arequipa.</p>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-sm font-semibold mb-1.5">
+                    <span class="text-navy-950 dark:text-white">Centro y Oriente</span>
+                    <span class="text-crystal-700 dark:text-crystal-300">~9%</span>
+                  </div>
+                  <div class="w-full h-3.5 rounded-full bg-crystal-100 dark:bg-white/10 overflow-hidden">
+                    <div class="bar-fill h-full rounded-full bg-gradient-to-r from-teal-400 to-cyan-600" data-target-width="9%"></div>
+                  </div>
+                  <p class="text-xs text-navy-700/75 dark:text-sky-200/70 mt-1">Crecimiento acelerado en formatos económicos y familiares en ciudades amazónicas y andinas.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABLA COMPARATIVA RÁPIDA -->
+    <section id="comparativa" class="py-20 sm:py-24 relative bg-gradient-to-b from-crystal-50 via-white/80 to-crystal-50 dark:from-[#061321] dark:via-[#081b2e] dark:to-[#061321]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-crystal-100 dark:bg-crystal-500/20 text-crystal-700 dark:text-crystal-300 text-xs font-bold uppercase tracking-wider mb-3">
+            Vista rápida
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-950 dark:text-white tracking-tight">
+            Tabla Comparativa Rápida
+          </h2>
+          <p class="text-navy-800/80 dark:text-sky-200/80 mt-3 text-base sm:text-lg">
+            Compara de un vistazo el origen, empresa propietaria, nivel de pH aproximado y perfil de sabor de cada marca.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-3xl overflow-hidden reveal">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[680px]">
+              <thead>
+                <tr class="bg-navy-900 dark:bg-navy-950 text-white text-xs sm:text-sm uppercase tracking-wider">
+                  <th class="py-4 px-6 font-display font-bold">Marca</th>
+                  <th class="py-4 px-6 font-display font-bold">Empresa Dueña</th>
+                  <th class="py-4 px-6 font-display font-bold">Tipo de Agua</th>
+                  <th class="py-4 px-6 font-display font-bold">pH Aproximado</th>
+                  <th class="py-4 px-6 font-display font-bold">Perfil de Sabor</th>
+                </tr>
+              </thead>
+              <tbody id="comparison-tbody" class="divide-y divide-crystal-100 dark:divide-white/10 text-sm text-navy-900 dark:text-sky-100">
+                <!-- Populated by app.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="text-xs text-navy-700/75 dark:text-sky-200/60 text-center mt-4">
+          * Valores de pH, precios y participación de mercado son aproximados y referenciales según reportes públicos de la industria y etiquetas de producto en el Perú.
+        </p>
+      </div>
+    </section>
+
+    <!-- GLOSARIO TÉCNICO Y MITOS DEL AGUA -->
+    <section id="glosario" class="py-20 sm:py-24 relative">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-crystal-100 dark:bg-crystal-500/20 text-crystal-700 dark:text-crystal-300 text-xs font-bold uppercase tracking-wider mb-3">
+            Ciencia sin mitos
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-950 dark:text-white tracking-tight">
+            Glosario Técnico y Mitos del Agua
+          </h2>
+          <p class="text-navy-800/80 dark:text-sky-200/80 mt-3 text-base sm:text-lg">
+            Aprende a leer la etiqueta de tu botella con explicaciones claras y basadas en ciencia.
+          </p>
+        </div>
+
+        <div id="glossary-accordion" class="space-y-4 reveal">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ENLACES OFICIALES -->
+    <section id="oficiales" class="py-20 sm:py-24 relative bg-gradient-to-b from-crystal-50 to-crystal-100/80 dark:from-[#061321] dark:to-[#040c16]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="glass-card rounded-3xl p-8 sm:p-12 text-center reveal border border-white/80 dark:border-white/10">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-crystal-100 dark:bg-crystal-500/20 text-crystal-700 dark:text-crystal-300 text-xs font-bold uppercase tracking-wider mb-3">
+            Fuentes Directas
+          </span>
+          <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-950 dark:text-white tracking-tight">
+            Conoce más en sus sitios oficiales
+          </h2>
+          <p class="text-navy-800/80 dark:text-sky-200/80 mt-3 max-w-2xl mx-auto text-base sm:text-lg">
+            Visita los portales oficiales de las principales marcas y grupos empresariales de bebidas en el Perú para conocer sus presentaciones y compromisos ambientales.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+            <a href="https://agua-cielo.com/" target="_blank" rel="noopener noreferrer"
+               class="official-btn ripple-target group flex flex-col items-center justify-between gap-3 p-6 rounded-2xl bg-white/85 dark:bg-white/5 border border-crystal-200/80 dark:border-white/10 hover:border-crystal-500 transition-all">
+              <span class="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-sky-500/20 text-sky-600 dark:text-sky-300 flex items-center justify-center group-hover:bg-sky-600 group-hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                </svg>
+              </span>
+              <div>
+                <p class="font-display font-bold text-navy-950 dark:text-white text-base">Agua Cielo</p>
+                <p class="text-xs text-navy-700/80 dark:text-sky-200/70 mt-0.5">Grupo AJE</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-crystal-700 dark:text-crystal-300 group-hover:translate-x-0.5 transition-transform">
+                Ir al sitio oficial
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 5H3v16h16v-2" />
+                </svg>
+              </span>
+            </a>
+
+            <a href="https://www.coca-cola.com/pe/es/brands/san-luis" target="_blank" rel="noopener noreferrer"
+               class="official-btn ripple-target group flex flex-col items-center justify-between gap-3 p-6 rounded-2xl bg-white/85 dark:bg-white/5 border border-crystal-200/80 dark:border-white/10 hover:border-cyan-500 transition-all">
+              <span class="w-12 h-12 rounded-2xl bg-cyan-100 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 flex items-center justify-center group-hover:bg-cyan-600 group-hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </span>
+              <div>
+                <p class="font-display font-bold text-navy-950 dark:text-white text-base">San Luis</p>
+                <p class="text-xs text-navy-700/80 dark:text-sky-200/70 mt-0.5">Coca-Cola Perú</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-crystal-700 dark:text-crystal-300 group-hover:translate-x-0.5 transition-transform">
+                Ir al sitio oficial
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 5H3v16h16v-2" />
+                </svg>
+              </span>
+            </a>
+
+            <a href="https://www.gloria.com.pe" target="_blank" rel="noopener noreferrer"
+               class="official-btn ripple-target group flex flex-col items-center justify-between gap-3 p-6 rounded-2xl bg-white/85 dark:bg-white/5 border border-crystal-200/80 dark:border-white/10 hover:border-blue-600 transition-all">
+              <span class="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 flex items-center justify-center group-hover:bg-blue-700 group-hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M3 21h18" />
+                </svg>
+              </span>
+              <div>
+                <p class="font-display font-bold text-navy-950 dark:text-white text-base">Grupo Gloria</p>
+                <p class="text-xs text-navy-700/80 dark:text-sky-200/70 mt-0.5">Agua San Mateo</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-crystal-700 dark:text-crystal-300 group-hover:translate-x-0.5 transition-transform">
+                Ir al sitio oficial
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 5H3v16h16v-2" />
+                </svg>
+              </span>
+            </a>
+
+            <a href="https://group-ism.com/" target="_blank" rel="noopener noreferrer"
+               class="official-btn ripple-target group flex flex-col items-center justify-between gap-3 p-6 rounded-2xl bg-white/85 dark:bg-white/5 border border-crystal-200/80 dark:border-white/10 hover:border-teal-500 transition-all">
+              <span class="w-12 h-12 rounded-2xl bg-teal-100 dark:bg-teal-500/20 text-teal-600 dark:text-teal-300 flex items-center justify-center group-hover:bg-teal-600 group-hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+              </span>
+              <div>
+                <p class="font-display font-bold text-navy-950 dark:text-white text-base">Industrias San Miguel</p>
+                <p class="text-xs text-navy-700/80 dark:text-sky-200/70 mt-0.5">Agua Loa</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-crystal-700 dark:text-crystal-300 group-hover:translate-x-0.5 transition-transform">
+                Ir al sitio oficial
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 5H3v16h16v-2" />
+                </svg>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-navy-950 text-crystal-100/80 py-8 border-t border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <div class="flex items-center gap-2 font-display font-bold text-white">
+        <span class="w-6 h-6 rounded-lg bg-crystal-500 flex items-center justify-center">
+          <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+          </svg>
+        </span>
+        HidraPerú
+      </div>
+      <p class="text-center sm:text-right text-xs text-crystal-200/70">
+        Proyecto interactivo de portafolio · Datos referenciales y educativos sobre el mercado del agua embotellada en el Perú.
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
